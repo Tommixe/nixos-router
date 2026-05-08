@@ -72,43 +72,31 @@
     ];
   };
 
-  # HOMELAB network configuration
-  homelab = {
-    # Network settings
-    ipAddress = "192.168.2.1";
-    subnet = "192.168.2.0/24";
-
-    # DHCP settings (imported from config/dnsmasq/dhcp-homelab.nix)
-    dhcp = import ./config/dnsmasq/dhcp-homelab.nix;
-
-    # DNS settings for this network (imported from config/dnsmasq/dns-homelab.nix)
-    dns = (import ./config/dnsmasq/dns-homelab.nix) // {
-      enable = true;  # Set to false to disable DNS server for this network
-
-      # Blocklist configuration (imported from config/dnsmasq/blocklists-homelab.nix)
-      blocklists = import ./config/dnsmasq/blocklists-homelab.nix;
-      # Whitelist configuration (imported from config/dnsmasq/whitelist-homelab.nix)
-      whitelist = import ./config/dnsmasq/whitelist-homelab.nix;
+  # Network definitions for DNS/DHCP (consumed by modules/dns.nix)
+  # Each entry generates a dedicated dnsmasq instance bound to the specified bridge.
+  # To add a new network: add an entry here and create matching config/dnsmasq/ files.
+  networks = {
+    homelab = {
+      bridge = "br0";
+      ipAddress = "192.168.2.1";
+      subnet = "192.168.2.0/24";
+      dhcp = import ./config/dnsmasq/dhcp-homelab.nix;
+      dns = (import ./config/dnsmasq/dns-homelab.nix) // {
+        enable = true;
+        blocklists = import ./config/dnsmasq/blocklists-homelab.nix;
+        whitelist = import ./config/dnsmasq/whitelist-homelab.nix;
+      };
     };
-  };
-
-  # LAN network configuration
-  lan = {
-    # Network settings
-    ipAddress = "192.168.3.1";
-    subnet = "192.168.3.0/24";
-
-    # DHCP settings (imported from config/dnsmasq/dhcp-lan.nix)
-    dhcp = import ./config/dnsmasq/dhcp-lan.nix;
-
-    # DNS settings for this network (imported from config/dnsmasq/dns-lan.nix)
-    dns = (import ./config/dnsmasq/dns-lan.nix) // {
-      enable = true;  # Set to false to disable DNS server for this network
-
-      # Blocklist configuration (imported from config/dnsmasq/blocklists-lan.nix)
-      blocklists = import ./config/dnsmasq/blocklists-lan.nix;
-      # Whitelist configuration (imported from config/dnsmasq/whitelist-lan.nix)
-      whitelist = import ./config/dnsmasq/whitelist-lan.nix;
+    lan = {
+      bridge = "br1";
+      ipAddress = "192.168.3.1";
+      subnet = "192.168.3.0/24";
+      dhcp = import ./config/dnsmasq/dhcp-lan.nix;
+      dns = (import ./config/dnsmasq/dns-lan.nix) // {
+        enable = true;
+        blocklists = import ./config/dnsmasq/blocklists-lan.nix;
+        whitelist = import ./config/dnsmasq/whitelist-lan.nix;
+      };
     };
   };
 
